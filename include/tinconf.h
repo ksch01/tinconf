@@ -125,7 +125,7 @@ TcResult tcWrite(const char* filename, const void* data, size_t size);
 #include <windows.h>
 #endif
 
-inline TcResult tcRead(const char* filename, void* data, const size_t size) {
+TcResult tcRead(const char* filename, void* data, const size_t size) {
     FILE* fp = fopen(filename, "rb");
 
     if (fp == NULL) return TC_OK_NO_FILE;
@@ -139,7 +139,7 @@ inline TcResult tcRead(const char* filename, void* data, const size_t size) {
     return TC_OK;
 }
 
-inline TcResult tcWrite(const char* filename, const void* data, const size_t size) {
+TcResult tcWrite(const char* filename, const void* data, const size_t size) {
     const size_t len = strlen(filename);
 
     char* filenameTmp = malloc(len + 5);

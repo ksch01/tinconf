@@ -20,3 +20,15 @@ if(TINCONF_BUILD_EXAMPLES)
     add_executable(tinconf_example examples/usage.c)
     target_link_libraries(tinconf_example PRIVATE tinconf)
 endif()
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(tinconf_tests tests/test_tinconf.c)
+    target_link_libraries(tinconf_tests PRIVATE tinconf)
+
+    add_test(
+            NAME tinconf_tests
+            COMMAND tinconf_tests
+    )
+endif()
