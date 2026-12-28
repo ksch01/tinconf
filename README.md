@@ -123,7 +123,6 @@ If the file does not exist, `TC_OK_NO_FILE` is returned.
 | `TC_ERR` | Operation failed. |
 | `TC_OK` | Operation completed successfully. |
 | `TC_OK_NO_FILE` | No configuration file was found. |
-| `TC_OK_NO_DEL` | Operation succeeded, but a temporary file could not be removed. |
 
 Check whether an operation succeeded using:
 
