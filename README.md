@@ -4,7 +4,7 @@
 
 ![CI](https://github.com/ksch01/tinconf/actions/workflows/ci.yml/badge.svg)
 
-`tinconf` is a lightweight C library for saving and loading arbitrary binary data. It can be used to persist anything from raw byte buffers and binary blobs to C structs and application configuration.
+tinconf is a lightweight C library for saving and loading arbitrary binary data. It can be used to persist anything from raw byte buffers and binary blobs to C structs and application configuration.
 
 No serialization, no complex file formats, no external dependencies. Just two simple functions.
 
