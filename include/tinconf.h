@@ -230,7 +230,5 @@ TcResult tcWrite(const char* filename, const void* data, const size_t size) {
     return TC_OK;
 }
 
-#undef TINCONF_RETURN
-
 #endif
 #endif
