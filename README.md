@@ -17,6 +17,17 @@ No parsing, no complex configuration formats, no external dependencies. Just two
 - Atomic file replacement when writing
 - C99 compatible
 
+## Platform compatibility
+
+| Platform | Implementation|
+|---|---|
+| Windows | Win32 API |
+| Linux| POSIX|
+| macOS | POSIX|
+| FreeBSD | POSIX |
+| OpenBSD | POSIX |
+| NetBSD | POSIX |
+
 ## Getting started
 
 ### Installation

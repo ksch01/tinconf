@@ -123,6 +123,10 @@ TcResult tcWrite(const char* filename, const void* data, size_t size);
 
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__unix__) || defined(__APPLE__)
+/* POSIX-compatible platform */
+#else
+#error "tinconf: Unsupported platform"
 #endif
 
 TcResult tcRead(const char* filename, void* data, const size_t size) {
