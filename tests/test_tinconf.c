@@ -8,22 +8,22 @@
 static int tests_run = 0;
 static int tests_failed = 0;
 
-#define CHECK(expression)                                      \
-    do {                                                       \
-        tests_run++;                                           \
-        if (!(expression)) {                                   \
-            fprintf(stderr,                                   \
-                "[FAIL] %s:%d: %s\n",                          \
-                __FILE__, __LINE__, #expression);              \
-            tests_failed++;                                   \
-            return;                                            \
-        }                                                      \
+#define CHECK(expression)\
+    do {\
+        tests_run++;\
+        if (!(expression)) {\
+            fprintf(stderr,\
+                "[FAIL] %s:%d: %s\n",\
+                __FILE__, __LINE__, #expression);\
+            tests_failed++;\
+            return;\
+        }\
     } while (0)
 
-#define RUN_TEST(test)                                         \
-    do {                                                       \
-        printf("[TEST] %s\n", #test);                          \
-        test();                                                \
+#define RUN_TEST(test)\
+    do {\
+        printf("[TEST] %s\n", #test);\
+        test_##test();\
     } while (0)
 
 typedef struct {
@@ -36,10 +36,30 @@ typedef struct {
 static const char* TEST_FILE = "tinconf_test.bin";
 
 /* ---------------------------------------------------------
+ * Helpers
+ * --------------------------------------------------------- */
+
+static int create_test_file(const void* data, size_t size)
+{
+    FILE* fp = fopen(TEST_FILE, "wb");
+
+    if (!fp)
+        return 0;
+
+    int success = fwrite(data, 1, size, fp) == size;
+
+    if (fclose(fp) != 0)
+        success = 0;
+
+    return success;
+}
+
+/* ---------------------------------------------------------
  * Tests
  * --------------------------------------------------------- */
 
-static void test_write_read() {
+static void test_write_read()
+{
     const AppConfig original = {
         .width = 1920,
         .height = 1080,
@@ -48,6 +68,8 @@ static void test_write_read() {
     };
 
     AppConfig loaded = {0};
+
+    remove(TEST_FILE);
 
     CHECK(tcWrite(TEST_FILE, &original, sizeof(original)) == TC_OK);
     CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_OK);
@@ -60,7 +82,8 @@ static void test_write_read() {
     remove(TEST_FILE);
 }
 
-static void test_overwrite() {
+static void test_overwrite()
+{
     const AppConfig first = {
         .width = 1920,
         .height = 1080,
@@ -77,6 +100,8 @@ static void test_overwrite() {
 
     AppConfig loaded = {0};
 
+    remove(TEST_FILE);
+
     CHECK(tcWrite(TEST_FILE, &first, sizeof(first)) == TC_OK);
     CHECK(tcWrite(TEST_FILE, &second, sizeof(second)) == TC_OK);
 
@@ -90,28 +115,98 @@ static void test_overwrite() {
     remove(TEST_FILE);
 }
 
-static void test_missing_file() {
-    AppConfig loaded = {0};
+static void test_missing_file()
+{
+    const AppConfig original = {
+        .width = 1920,
+        .height = 1080,
+        .volume = 0.75f,
+        .fullscreen = 1
+    };
+
+    AppConfig loaded = original;
 
     remove(TEST_FILE);
 
     CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_OK_NO_FILE);
 
+    /* Destination must remain unchanged. */
+    CHECK(loaded.width == original.width);
+    CHECK(loaded.height == original.height);
+    CHECK(loaded.volume == original.volume);
+    CHECK(loaded.fullscreen == original.fullscreen);
+}
+
+static void test_small_file()
+{
+    const int smallData = 42;
+
+    const AppConfig original = {
+        .width = 1920,
+        .height = 1080,
+        .volume = 0.75f,
+        .fullscreen = 1
+    };
+
+    AppConfig loaded = original;
+
+    remove(TEST_FILE);
+
+    CHECK(create_test_file(&smallData, sizeof(smallData)));
+
+    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR);
+
+    /* Destination must remain unchanged after failed read. */
+    CHECK(loaded.width == original.width);
+    CHECK(loaded.height == original.height);
+    CHECK(loaded.volume == original.volume);
+    CHECK(loaded.fullscreen == original.fullscreen);
+
     remove(TEST_FILE);
 }
 
-static void test_small_file() {
-    FILE* fp = fopen(TEST_FILE, "wb");
-    CHECK(fp != NULL);
+static void test_empty_file()
+{
+    const unsigned char dummy = 0;
 
-    const int smallData = 42;
+    const AppConfig original = {
+        .width = 1920,
+        .height = 1080,
+        .volume = 0.75f,
+        .fullscreen = 1
+    };
 
-    CHECK(fwrite(&smallData, sizeof(smallData), 1, fp) == 1);
-    CHECK(fclose(fp) == 0);
+    AppConfig loaded = original;
 
-    AppConfig loaded = {0};
+    remove(TEST_FILE);
+
+    CHECK(create_test_file(&dummy, 0));
 
     CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR);
+
+    CHECK(loaded.width == original.width);
+    CHECK(loaded.height == original.height);
+    CHECK(loaded.volume == original.volume);
+    CHECK(loaded.fullscreen == original.fullscreen);
+
+    remove(TEST_FILE);
+}
+
+static void test_binary_data()
+{
+    const unsigned char original[] = {
+        0x00, 0x01, 0x7F, 0x80,
+        0xFE, 0xFF, 0x00, 0x42
+    };
+
+    unsigned char loaded[sizeof(original)] = {0};
+
+    remove(TEST_FILE);
+
+    CHECK(tcWrite(TEST_FILE, original, sizeof(original)) == TC_OK);
+    CHECK(tcRead(TEST_FILE, loaded, sizeof(loaded)) == TC_OK);
+
+    CHECK(memcmp(original, loaded, sizeof(original)) == 0);
 
     remove(TEST_FILE);
 }
@@ -120,11 +215,14 @@ static void test_small_file() {
  * Main
  * --------------------------------------------------------- */
 
-int main() {
-    RUN_TEST(test_write_read);
-    RUN_TEST(test_overwrite);
-    RUN_TEST(test_missing_file);
-    RUN_TEST(test_small_file);
+int main()
+{
+    RUN_TEST(write_read);
+    RUN_TEST(overwrite);
+    RUN_TEST(missing_file);
+    RUN_TEST(small_file);
+    RUN_TEST(empty_file);
+    RUN_TEST(binary_data);
 
     printf("\nTests run: %d\n", tests_run);
     printf("Tests failed: %d\n", tests_failed);
