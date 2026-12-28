@@ -174,6 +174,10 @@ TcResult tcWrite(const char* filename, const void* data, const size_t size) {
 
     if (fwrite(data, size, 1, fp) != 1) {
         if (fclose(fp) != 0) {
+            if (remove(filenameTmp) != 0) {
+                free(filenameTmp);
+                return TC_ERR_NO_DEL;
+            }
             free(filenameTmp);
             return TC_ERR;
         }
