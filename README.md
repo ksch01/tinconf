@@ -30,7 +30,7 @@ No parsing, no complex configuration formats, no external dependencies. Just two
 
 ## Getting started
 
-### Installation
+### Manual Installation
 
 Copy `include/tinconf.h` into your project and include it:
 
@@ -46,6 +46,31 @@ Define `TINCONF_IMPLEMENTATION` in exactly one C source file before including th
 ```
 
 All other source files only need to include the header normally.
+
+### CMake
+
+`tinconf` supports installation through CMake and can be used with `find_package()`.
+
+To install `tinconf`:
+
+```bash
+git clone https://github.com/ksch01/tinconf.git
+cd tinconf
+
+cmake -S . -B build
+cmake --install build --prefix /usr/local
+```
+
+To use `tinconf` in your CMake project:
+
+```cmake
+find_package(tinconf CONFIG REQUIRED)
+
+add_executable(my_app main.c)
+target_link_libraries(my_app PRIVATE tinconf::tinconf)
+```
+
+Then include `tinconf.h` as described in the [Manual Installation](#manual-installation) section above.
 
 ### Usage
 
