@@ -34,6 +34,7 @@
 typedef enum TcResult {
     /* Error codes */
     TC_ERR_NO_DEL,  /**< Operation failed and a temporary file could not be removed. */
+    TC_ERR_NO_FIT,  /**< Operation failed because file did not supply the exact expected amount of bytes. */
     TC_ERR,         /**< Operation failed. */
 
     /* Success codes */
@@ -144,9 +145,26 @@ TcResult tcRead(const char* filename, void* data, const size_t size) {
         return TC_ERR;
     }
 
-    if (fread(temp, 1, size, fp) != size) {
-        fclose(fp);
+    const size_t read = fread(temp, 1, size, fp);
+    if (read < size) {
         free(temp);
+        if (ferror(fp)) {
+            fclose(fp);
+            return TC_ERR;
+        }
+        fclose(fp);
+        return TC_ERR_NO_FIT;
+    }
+
+    if (fgetc(fp) != EOF) {
+        free(temp);
+        fclose(fp);
+        return TC_ERR_NO_FIT;
+    }
+
+    if (ferror(fp)) {
+        free(temp);
+        fclose(fp);
         return TC_ERR;
     }
 
