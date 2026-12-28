@@ -154,7 +154,36 @@ static void test_small_file()
 
     CHECK(create_test_file(&smallData, sizeof(smallData)));
 
-    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR);
+    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR_NO_FIT);
+
+    /* Destination must remain unchanged after failed read. */
+    CHECK(loaded.width == original.width);
+    CHECK(loaded.height == original.height);
+    CHECK(loaded.volume == original.volume);
+    CHECK(loaded.fullscreen == original.fullscreen);
+
+    remove(TEST_FILE);
+}
+
+static void test_large_file()
+{
+    const AppConfig original = {
+        .width = 1920,
+        .height = 1080,
+        .volume = 0.75f,
+        .fullscreen = 1
+    };
+
+    const size_t largeSize = sizeof(original) + 1;
+    void* largeBuffer = calloc(1, largeSize);
+
+    AppConfig loaded = original;
+
+    remove(TEST_FILE);
+
+    CHECK(create_test_file(&largeBuffer, largeSize));
+
+    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR_NO_FIT);
 
     /* Destination must remain unchanged after failed read. */
     CHECK(loaded.width == original.width);
@@ -182,7 +211,7 @@ static void test_empty_file()
 
     CHECK(create_test_file(&dummy, 0));
 
-    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR);
+    CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR_NO_FIT);
 
     CHECK(loaded.width == original.width);
     CHECK(loaded.height == original.height);
@@ -221,6 +250,7 @@ int main()
     RUN_TEST(overwrite);
     RUN_TEST(missing_file);
     RUN_TEST(small_file);
+    RUN_TEST(large_file);
     RUN_TEST(empty_file);
     RUN_TEST(binary_data);
 

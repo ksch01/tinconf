@@ -145,6 +145,7 @@ If the file does not exist, `TC_OK_NO_FILE` is returned.
 | Result | Description |
 |---|---|
 | `TC_ERR_NO_DEL` | Operation failed and a temporary file could not be removed. |
+| `TC_ERR_NO_FIT` | Operation failed because file did not supply the exact expected amount of bytes. |
 | `TC_ERR` | Operation failed. |
 | `TC_OK` | Operation completed successfully. |
 | `TC_OK_NO_FILE` | No configuration file was found. |

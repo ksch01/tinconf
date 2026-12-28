@@ -54,6 +54,8 @@ typedef enum TcResult {
  * If the file does not exist, the function returns TC_OK_NO_FILE
  * and leaves the destination buffer unchanged.
  *
+ * If the file size is not equal to @p size, the function returns TC_ERR_NO_FIT.
+ *
  * Example:
  * <code>
  *     AppConfig config;
