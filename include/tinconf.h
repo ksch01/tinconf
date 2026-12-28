@@ -133,12 +133,27 @@ TcResult tcRead(const char* filename, void* data, const size_t size) {
         return TC_ERR;
     }
 
-    if (fread(data, size, 1, fp) != 1) {
+    void* temp = malloc(size);
+
+    if (temp == NULL) {
         fclose(fp);
         return TC_ERR;
     }
 
-    if (fclose(fp) != 0) return TC_ERR;
+    if (fread(temp, 1, size, fp) != size) {
+        fclose(fp);
+        free(temp);
+        return TC_ERR;
+    }
+
+    if (fclose(fp) != 0) {
+        free(temp);
+        return TC_ERR;
+    }
+
+    memcpy(data, temp, size);
+    free(temp);
+
     return TC_OK;
 }
 
