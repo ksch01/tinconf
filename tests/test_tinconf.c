@@ -175,13 +175,14 @@ static void test_large_file()
     };
 
     const size_t largeSize = sizeof(original) + 1;
-    void* largeBuffer = calloc(1, largeSize);
+    const void* largeBuffer = calloc(1, largeSize);
+    CHECK(largeBuffer != NULL);
 
     AppConfig loaded = original;
 
     remove(TEST_FILE);
 
-    CHECK(create_test_file(&largeBuffer, largeSize));
+    CHECK(create_test_file(largeBuffer, largeSize));
 
     CHECK(tcRead(TEST_FILE, &loaded, sizeof(loaded)) == TC_ERR_NO_FIT);
 
