@@ -15,7 +15,7 @@
 #ifndef TINCONF_H
 #define TINCONF_H
 
-#include <stdint.h>
+#include <stddef.h>
 
 /**
  * @brief Result codes returned by tinconf functions.
@@ -120,6 +120,7 @@ TcResult tcWrite(const char* filename, const void* data, size_t size);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -128,7 +129,10 @@ TcResult tcWrite(const char* filename, const void* data, size_t size);
 TcResult tcRead(const char* filename, void* data, const size_t size) {
     FILE* fp = fopen(filename, "rb");
 
-    if (fp == NULL) return TC_OK_NO_FILE;
+    if (fp == NULL) {
+        if (errno == ENOENT) return TC_OK_NO_FILE;
+        return TC_ERR;
+    }
 
     if (fread(data, size, 1, fp) != 1) {
         fclose(fp);
