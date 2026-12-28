@@ -39,7 +39,6 @@ typedef enum TcResult {
     /* Success codes */
     TC_OK,          /**< Operation completed successfully. */
     TC_OK_NO_FILE,  /**< Read operation succeeded without a file being present. */
-    TC_OK_NO_DEL    /**< Operation succeeded, but a temporary file could not be removed. */
 } TcResult;
 
 /**
