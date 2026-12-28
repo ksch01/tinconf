@@ -1,29 +1,29 @@
 # tinconf
 
-**A tiny binary configuration persistence library for C.**
+**A tiny binary data persistence library for C.**
 
-`tinconf` is a lightweight C library for saving and loading binary data, primarily designed for persisting C structs.
+`tinconf` is a lightweight C library for saving and loading arbitrary binary data. It can be used to persist anything from raw byte buffers and binary blobs to C structs and application configuration.
 
-No parsing, no complex configuration formats, no external dependencies. Just two simple functions.
+No serialization, no complex file formats, no external dependencies. Just two simple functions.
 
 ## Features
 
 - Simple API with `tcRead()` and `tcWrite()`
-- Stores and loads raw binary data
-- Designed for C structs
+- Reads and writes arbitrary binary data
+- Suitable for byte buffers, binary blobs, C structs and configuration data
 - Lightweight and dependency-free
-- Cross-platform: Windows and Linux
+- Cross-platform: Windows, Linux, macOS and BSD
 - Header-only library
 - Atomic file replacement when writing
 - C99 compatible
 
 ## Platform compatibility
 
-| Platform | Implementation|
+| Platform | Implementation |
 |---|---|
 | Windows | Win32 API |
-| Linux| POSIX|
-| macOS | POSIX|
+| Linux | POSIX |
+| macOS | POSIX |
 | FreeBSD | POSIX |
 | OpenBSD | POSIX |
 | NetBSD | POSIX |
@@ -74,7 +74,37 @@ Then include `tinconf.h` as described in the [Manual Installation](#manual-insta
 
 ### Usage
 
-Define a struct containing the configuration you want to persist:
+`tinconf` can persist any binary data by specifying a pointer to the data and its size.
+
+#### Saving and loading a binary buffer
+
+```c
+#include "tinconf.h"
+
+unsigned char data[] = {
+    0xDE, 0xAD, 0xBE, 0xEF
+};
+
+/* Save binary data */
+TcResult result = tcWrite("data.bin", data, sizeof(data));
+
+if (result < TC_OK) {
+    // Handle error.
+}
+
+/* Load binary data */
+unsigned char buffer[sizeof(data)];
+
+result = tcRead("data.bin", buffer, sizeof(buffer));
+
+if (result < TC_OK) {
+    // Handle error.
+}
+```
+
+#### Persisting C structs
+
+A common use case is persisting C structs, for example application configuration:
 
 ```c
 #include "tinconf.h"
@@ -145,10 +175,10 @@ If the file does not exist, `TC_OK_NO_FILE` is returned.
 | Result | Description |
 |---|---|
 | `TC_ERR_NO_DEL` | Operation failed and a temporary file could not be removed. |
-| `TC_ERR_NO_FIT` | Operation failed because file did not supply the exact expected amount of bytes. |
+| `TC_ERR_NO_FIT` | Operation failed because the file did not supply the exact expected amount of bytes. |
 | `TC_ERR` | Operation failed. |
 | `TC_OK` | Operation completed successfully. |
-| `TC_OK_NO_FILE` | No configuration file was found. |
+| `TC_OK_NO_FILE` | No file was found. |
 
 Check whether an operation succeeded using:
 
@@ -160,17 +190,19 @@ if (result < TC_OK) {
 
 ## Important notes
 
-`tinconf` stores raw binary data without serialization or conversion.
+`tinconf` stores raw binary data without serialization, conversion or interpretation.
 
 This means:
 
-- The struct layout must be compatible when saving and loading.
+- The library does not interpret or modify the data being stored.
+- The caller is responsible for providing valid buffers and the correct data size.
+- When persisting structs, their layout must be compatible when saving and loading.
 - Compiler, architecture, alignment and padding differences can affect compatibility.
-- Changing the struct definition can make previously saved files incompatible.
+- Changing a struct definition can make previously saved files incompatible.
 - Do not store pointers in persisted structs.
 - Prefer fixed-size arrays over dynamically allocated memory.
 
-For best results, use the same struct definition and compatible build environment when saving and loading configuration files.
+For best results, use compatible data layouts and build environments when persisting data across application versions or platforms.
 
 ## Building
 
