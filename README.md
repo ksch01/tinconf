@@ -1,0 +1,160 @@
+# tinconf
+
+**A tiny binary configuration persistence library for C.**
+
+`tinconf` is a lightweight C library for saving and loading binary data, primarily designed for persisting C structs.
+
+No parsing, no complex configuration formats, no external dependencies. Just two simple functions.
+
+## Features
+
+- Simple API with `tcRead()` and `tcWrite()`
+- Stores and loads raw binary data
+- Designed for C structs
+- Lightweight and dependency-free
+- Cross-platform: Windows and Linux
+- Header-only library
+- Atomic file replacement when writing
+- C99 compatible
+
+## Getting started
+
+### Installation
+
+Copy `include/tinconf.h` into your project and include it:
+
+```c
+#include "tinconf.h"
+```
+
+Define `TINCONF_IMPLEMENTATION` in exactly one C source file before including the header:
+
+```c
+#define TINCONF_IMPLEMENTATION
+#include "tinconf.h"
+```
+
+All other source files only need to include the header normally.
+
+### Usage
+
+Define a struct containing the configuration you want to persist:
+
+```c
+#include "tinconf.h"
+
+typedef struct {
+    int width;
+    int height;
+    float volume;
+    int fullscreen;
+} AppConfig;
+```
+
+Save the configuration:
+
+```c
+AppConfig config = {
+    .width = 1920,
+    .height = 1080,
+    .volume = 0.8f,
+    .fullscreen = 1
+};
+
+TcResult result = tcWrite("config.bin", &config, sizeof(config));
+
+if (result < TC_OK) {
+    // Handle error.
+}
+```
+
+Load the configuration:
+
+```c
+AppConfig config;
+
+TcResult result = tcRead("config.bin", &config, sizeof(config));
+
+if (result == TC_OK_NO_FILE) {
+    // No configuration file exists yet.
+} else if (result < TC_OK) {
+    // Handle read error.
+}
+```
+
+## API reference
+
+### `tcWrite`
+
+```c
+TcResult tcWrite(const char* filename, const void* data, size_t size);
+```
+
+Writes `size` bytes from `data` to `filename`.
+
+The data is first written to a temporary file and then moved to the destination.
+
+### `tcRead`
+
+```c
+TcResult tcRead(const char* filename, void* data, size_t size);
+```
+
+Reads exactly `size` bytes from `filename` into `data`.
+
+If the file does not exist, `TC_OK_NO_FILE` is returned.
+
+### Result codes
+
+| Result | Description |
+|---|---|
+| `TC_ERR_NO_DEL` | Operation failed and a temporary file could not be removed. |
+| `TC_ERR` | Operation failed. |
+| `TC_OK` | Operation completed successfully. |
+| `TC_OK_NO_FILE` | No configuration file was found. |
+| `TC_OK_NO_DEL` | Operation succeeded, but a temporary file could not be removed. |
+
+Check whether an operation succeeded using:
+
+```c
+if (result < TC_OK) {
+    // Error handling
+}
+```
+
+## Important notes
+
+`tinconf` stores raw binary data without serialization or conversion.
+
+This means:
+
+- The struct layout must be compatible when saving and loading.
+- Compiler, architecture, alignment and padding differences can affect compatibility.
+- Changing the struct definition can make previously saved files incompatible.
+- Do not store pointers in persisted structs.
+- Prefer fixed-size arrays over dynamically allocated memory.
+
+For best results, use the same struct definition and compatible build environment when saving and loading configuration files.
+
+## Building
+
+`tinconf` is a header-only library and does not require a separate compilation step.
+
+To build the included example:
+
+```bash
+cmake -S . -B build -DTINCONF_BUILD_EXAMPLES=ON
+cmake --build build
+```
+
+To build and run the tests:
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+## License
+
+`tinconf` is licensed under the [MIT License](LICENSE).
